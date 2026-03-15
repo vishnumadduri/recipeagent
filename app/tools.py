@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+from langchain_core.tools import tool
+
 from app.db import save_order
 
 RECIPES_PATH = Path(__file__).parent.parent / "data" / "recipes.json"
@@ -35,16 +37,27 @@ SUBSTITUTES = {
 }
 
 
-def get_fridge_ingredients() -> list[str]:
-    return FRIDGE_INVENTORY
+@tool
+def get_fridge_ingredients() -> str:
+    """Returns the current fridge inventory as a JSON list of ingredient strings."""
+    return json.dumps(FRIDGE_INVENTORY)
 
 
+@tool
 def search_recipes(
     ingredients: list[str],
     cuisine_preference: str = "Any",
     dietary_preference: str = "Any",
     limit: int = 5,
-) -> list[dict]:
+) -> str:
+    """Searches the recipe dataset and returns ranked recipes based on available ingredients.
+
+    Args:
+        ingredients: Available ingredients from the fridge.
+        cuisine_preference: Cuisine filter: Indian, Italian, Korean, Chinese, Mexican, American, or Any.
+        dietary_preference: Dietary filter: Vegetarian, Vegan, or Any.
+        limit: Maximum number of results to return (default: 5).
+    """
     with open(RECIPES_PATH) as f:
         all_recipes = json.load(f)
 
@@ -77,16 +90,23 @@ def search_recipes(
             if not any(ing.lower() in a or a in ing.lower() for a in ingredients_lower)
         ]
         results.append({**recipe, "missing_ingredients": missing_ings})
-    return results
+    return json.dumps(results)
 
 
-def identify_missing_ingredients(recipe_name: str, available_ingredients: list[str]) -> list[str]:
+@tool
+def identify_missing_ingredients(recipe_name: str, available_ingredients: list[str]) -> str:
+    """Compares required ingredients for a recipe against available ones and returns the missing list.
+
+    Args:
+        recipe_name: Name of the recipe to check.
+        available_ingredients: Ingredients currently available.
+    """
     with open(RECIPES_PATH) as f:
         all_recipes = json.load(f)
 
     recipe = next((r for r in all_recipes if r["name"].lower() == recipe_name.lower()), None)
     if not recipe:
-        return []
+        return json.dumps([])
 
     available_lower = [a.lower() for a in available_ingredients]
     missing = []
@@ -94,185 +114,72 @@ def identify_missing_ingredients(recipe_name: str, available_ingredients: list[s
         ing_lower = ing.lower()
         if not any(ing_lower in a or a in ing_lower for a in available_lower):
             missing.append(ing)
-    return missing
+    return json.dumps(missing)
 
 
-def suggest_substitutes(missing_ingredients: list[str]) -> dict[str, list[str]]:
+@tool
+def suggest_substitutes(missing_ingredients: list[str]) -> str:
+    """Returns possible substitutes for a list of missing ingredients.
+
+    Args:
+        missing_ingredients: List of missing ingredient names.
+    """
     result = {}
     for item in missing_ingredients:
         item_lower = item.lower()
         subs = SUBSTITUTES.get(item_lower)
         if not subs:
-            # Try partial match
             for key, val in SUBSTITUTES.items():
                 if key in item_lower or item_lower in key:
                     subs = val
                     break
         result[item] = subs if subs else ["no substitute found"]
-    return result
+    return json.dumps(result)
 
 
-def order_missing_ingredients(items: list[str], provider: str) -> dict:
+@tool
+def order_missing_ingredients(items: list[str], provider: str) -> str:
+    """Simulates placing a grocery order for missing ingredients. Persists to database.
+
+    Args:
+        items: List of items to order.
+        provider: Grocery provider: Instacart, Amazon Fresh, Walmart, or Local Grocery.
+    """
     valid_providers = ["Instacart", "Amazon Fresh", "Walmart", "Local Grocery"]
     if provider not in valid_providers:
         provider = "Local Grocery"
 
     order_id = save_order(items, provider)
-    return {
+    result = {
         "order_id": order_id,
         "items": items,
         "provider": provider,
         "status": "placed",
         "message": f"Order #{order_id} placed via {provider} for {len(items)} item(s).",
     }
+    return json.dumps(result)
 
 
-TOOL_DEFINITIONS = [
-    {
-        "name": "get_fridge_ingredients",
-        "description": "Returns the current fridge inventory as a list of ingredient strings.",
-        "input_schema": {
-            "type": "object",
-            "properties": {},
-            "required": [],
-        },
-    },
-    {
-        "name": "search_recipes",
-        "description": "Searches the recipe dataset and returns ranked recipes based on available ingredients.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "ingredients": {
-                    "type": "array",
-                    "items": {"type": "string"},
-                    "description": "Available ingredients from the fridge",
-                },
-                "cuisine_preference": {
-                    "type": "string",
-                    "description": "Cuisine filter: Indian, Italian, Korean, Chinese, Mexican, American, or Any",
-                },
-                "dietary_preference": {
-                    "type": "string",
-                    "description": "Dietary filter: Vegetarian, Vegan, or Any",
-                },
-                "limit": {
-                    "type": "integer",
-                    "description": "Maximum number of results to return (default: 5)",
-                },
-            },
-            "required": ["ingredients"],
-        },
-    },
-    {
-        "name": "identify_missing_ingredients",
-        "description": "Compares required ingredients for a recipe against available ones and returns the missing list.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "recipe_name": {
-                    "type": "string",
-                    "description": "Name of the recipe to check",
-                },
-                "available_ingredients": {
-                    "type": "array",
-                    "items": {"type": "string"},
-                    "description": "Ingredients currently available",
-                },
-            },
-            "required": ["recipe_name", "available_ingredients"],
-        },
-    },
-    {
-        "name": "suggest_substitutes",
-        "description": "Returns possible substitutes for a list of missing ingredients.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "missing_ingredients": {
-                    "type": "array",
-                    "items": {"type": "string"},
-                    "description": "List of missing ingredient names",
-                }
-            },
-            "required": ["missing_ingredients"],
-        },
-    },
-    {
-        "name": "order_missing_ingredients",
-        "description": "Simulates placing a grocery order for missing ingredients. Persists to database.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "items": {
-                    "type": "array",
-                    "items": {"type": "string"},
-                    "description": "List of items to order",
-                },
-                "provider": {
-                    "type": "string",
-                    "description": "Grocery provider: Instacart, Amazon Fresh, Walmart, or Local Grocery",
-                },
-            },
-            "required": ["items", "provider"],
-        },
-    },
-    {
-        "name": "request_user_input",
-        "description": (
-            "HITL checkpoint: pauses agent execution and asks the user a question. "
-            "Use this whenever you need the user to make a choice before proceeding. "
-            "The tool returns the user's reply as a string."
-        ),
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "question": {
-                    "type": "string",
-                    "description": "The question to present to the user",
-                },
-                "options": {
-                    "type": "array",
-                    "items": {"type": "string"},
-                    "description": "List of answer options to present to the user (optional)",
-                },
-            },
-            "required": ["question"],
-        },
-    },
+@tool
+def request_user_input(question: str, options: list[str] = []) -> str:
+    """HITL checkpoint: pauses agent execution and asks the user a question. Use this whenever
+    you need the user to make a choice before proceeding. The tool returns the user's reply as a string.
+
+    Args:
+        question: The question to present to the user.
+        options: List of answer options to present to the user (optional).
+    """
+    # Handled by the agent loop; this body is never executed directly.
+    return ""
+
+
+TOOLS = [
+    get_fridge_ingredients,
+    search_recipes,
+    identify_missing_ingredients,
+    suggest_substitutes,
+    order_missing_ingredients,
+    request_user_input,
 ]
 
-
-def execute_tool(name: str, inputs: dict) -> str:
-    if name == "get_fridge_ingredients":
-        result = get_fridge_ingredients()
-        return json.dumps(result)
-
-    if name == "search_recipes":
-        result = search_recipes(
-            ingredients=inputs.get("ingredients", []),
-            cuisine_preference=inputs.get("cuisine_preference", "Any"),
-            dietary_preference=inputs.get("dietary_preference", "Any"),
-            limit=inputs.get("limit", 5),
-        )
-        return json.dumps(result)
-
-    if name == "identify_missing_ingredients":
-        result = identify_missing_ingredients(
-            recipe_name=inputs["recipe_name"],
-            available_ingredients=inputs["available_ingredients"],
-        )
-        return json.dumps(result)
-
-    if name == "suggest_substitutes":
-        result = suggest_substitutes(inputs["missing_ingredients"])
-        return json.dumps(result)
-
-    if name == "order_missing_ingredients":
-        result = order_missing_ingredients(
-            items=inputs["items"],
-            provider=inputs.get("provider", "Local Grocery"),
-        )
-        return json.dumps(result)
-
-    return json.dumps({"error": f"Unknown tool: {name}"})
+TOOL_MAP = {t.name: t for t in TOOLS}

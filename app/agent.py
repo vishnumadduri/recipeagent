@@ -1,13 +1,15 @@
 import os
-import uuid
 import json
+import uuid
 from typing import Optional
 
-import anthropic
+from langchain_anthropic import ChatAnthropic
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
-from app.tools import TOOL_DEFINITIONS, execute_tool
+from app.tools import TOOLS, TOOL_MAP
 
-client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+llm = ChatAnthropic(model="claude-opus-4-6", max_tokens=4096)
+model = llm.bind_tools(TOOLS)
 
 SYSTEM_PROMPT = """You are AgentRecipe — a smart, friendly cooking assistant that helps users plan meals based on their fridge inventory.
 
@@ -71,6 +73,17 @@ def _get_or_create_session(session_id: Optional[str]) -> tuple[str, dict]:
     return session_id, _sessions[session_id]
 
 
+def _extract_text(content) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return " ".join(
+            block.get("text", "") for block in content
+            if isinstance(block, dict) and block.get("type") == "text"
+        )
+    return str(content)
+
+
 def chat(
     message: str,
     session_id: Optional[str] = None,
@@ -82,17 +95,8 @@ def chat(
     pending_id = session["pending_tool_use_id"]
 
     if pending_id:
-        # User is answering a HITL checkpoint — inject their answer as tool_result
-        messages.append({
-            "role": "user",
-            "content": [
-                {
-                    "type": "tool_result",
-                    "tool_use_id": pending_id,
-                    "content": message,
-                }
-            ],
-        })
+        # User is answering a HITL checkpoint — inject their answer as ToolMessage
+        messages.append(ToolMessage(content=message, tool_call_id=pending_id))
         session["pending_tool_use_id"] = None
     else:
         # Fresh user message — optionally seed preferences into the message
@@ -104,76 +108,49 @@ def chat(
             extras.append(f"Dietary preference: {dietary_preference}")
         if extras:
             content = message + "\n\n" + "\n".join(extras)
-        messages.append({"role": "user", "content": content})
+        messages.append(HumanMessage(content=content))
 
     # Agentic loop
     while True:
-        response = client.messages.create(
-            model="claude-opus-4-6",
-            max_tokens=4096,
-            system=SYSTEM_PROMPT,
-            tools=TOOL_DEFINITIONS,
-            messages=messages,
-        )
+        response = model.invoke([SystemMessage(content=SYSTEM_PROMPT)] + messages)
+        messages.append(response)
 
-        # Append assistant response to history
-        messages.append({"role": "assistant", "content": response.content})
-
-        if response.stop_reason == "end_turn":
-            text = next(
-                (b.text for b in response.content if hasattr(b, "text") and b.type == "text"),
-                "I'm not sure how to help with that. Try asking for a recipe suggestion!",
-            )
+        if not response.tool_calls:
+            # No tools called — final response
+            text = _extract_text(response.content)
             session["messages"] = messages
             return {
-                "response": text,
+                "response": text or "I'm not sure how to help with that. Try asking for a recipe suggestion!",
                 "awaiting_input": False,
                 "options": None,
                 "session_id": session_id,
             }
 
-        if response.stop_reason == "tool_use":
-            tool_results = []
-            hitl_block = None
+        tool_results = []
+        hitl_call = None
 
-            for block in response.content:
-                if block.type != "tool_use":
-                    continue
+        for tool_call in response.tool_calls:
+            if tool_call["name"] == "request_user_input":
+                hitl_call = tool_call
+            else:
+                result = TOOL_MAP[tool_call["name"]].invoke(tool_call["args"])
+                tool_results.append(
+                    ToolMessage(content=str(result), tool_call_id=tool_call["id"])
+                )
 
-                if block.name == "request_user_input":
-                    # HITL — stop loop, return question to user
-                    hitl_block = block
-                else:
-                    # Execute regular tool
-                    result = execute_tool(block.name, block.input)
-                    tool_results.append({
-                        "type": "tool_result",
-                        "tool_use_id": block.id,
-                        "content": result,
-                    })
+        if tool_results:
+            messages.extend(tool_results)
 
-            if tool_results:
-                messages.append({"role": "user", "content": tool_results})
+        if hitl_call:
+            # Save pending HITL state and return question to caller
+            session["pending_tool_use_id"] = hitl_call["id"]
+            session["messages"] = messages
+            return {
+                "response": hitl_call["args"].get("question", "What would you like to do?"),
+                "awaiting_input": True,
+                "options": hitl_call["args"].get("options", []),
+                "session_id": session_id,
+            }
 
-            if hitl_block:
-                # Save pending HITL state and return to caller
-                session["pending_tool_use_id"] = hitl_block.id
-                session["messages"] = messages
-                return {
-                    "response": hitl_block.input.get("question", "What would you like to do?"),
-                    "awaiting_input": True,
-                    "options": hitl_block.input.get("options", []),
-                    "session_id": session_id,
-                }
-
-            # All tools were regular — loop continues
-            continue
-
-        # Unexpected stop reason — bail out gracefully
-        session["messages"] = messages
-        return {
-            "response": "Something unexpected happened. Please try again.",
-            "awaiting_input": False,
-            "options": None,
-            "session_id": session_id,
-        }
+        # All tools were regular — loop continues
+        continue
