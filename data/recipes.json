@@ -1,0 +1,218 @@
+[
+  {
+    "id": "r001",
+    "name": "Dal Makhani",
+    "cuisine": "Indian",
+    "dietary": "Vegetarian",
+    "ingredients": ["black lentils", "kidney beans", "butter", "cream", "tomatoes", "onion", "ginger", "garlic", "cumin", "garam masala", "turmeric"],
+    "cooking_time_minutes": 60,
+    "instructions": "Soak lentils overnight. Cook lentils and kidney beans. Sauté onion, ginger, garlic with spices. Add tomatoes, then lentils. Simmer with butter and cream for 20 minutes."
+  },
+  {
+    "id": "r002",
+    "name": "Chicken Tikka Masala",
+    "cuisine": "Indian",
+    "dietary": "Any",
+    "ingredients": ["chicken breast", "yogurt", "tomatoes", "onion", "garlic", "ginger", "cream", "garam masala", "turmeric", "cumin", "coriander", "oil"],
+    "cooking_time_minutes": 45,
+    "instructions": "Marinate chicken in yogurt and spices. Grill or bake chicken. Make sauce with tomatoes, onion, and spices. Combine chicken with sauce and cream. Simmer for 10 minutes."
+  },
+  {
+    "id": "r003",
+    "name": "Paneer Butter Masala",
+    "cuisine": "Indian",
+    "dietary": "Vegetarian",
+    "ingredients": ["paneer", "butter", "tomatoes", "onion", "garlic", "ginger", "cream", "cashews", "garam masala", "turmeric", "red chili"],
+    "cooking_time_minutes": 30,
+    "instructions": "Blend tomatoes, onion, and cashews. Cook in butter with spices. Add paneer cubes and cream. Simmer until thick."
+  },
+  {
+    "id": "r004",
+    "name": "Vegetable Biryani",
+    "cuisine": "Indian",
+    "dietary": "Vegan",
+    "ingredients": ["basmati rice", "carrots", "peas", "potatoes", "onion", "tomatoes", "garlic", "ginger", "saffron", "garam masala", "oil", "mint"],
+    "cooking_time_minutes": 50,
+    "instructions": "Par-cook rice with saffron. Sauté vegetables with spices. Layer rice and vegetables. Dum cook (seal and steam) for 20 minutes."
+  },
+  {
+    "id": "r005",
+    "name": "Pasta Carbonara",
+    "cuisine": "Italian",
+    "dietary": "Any",
+    "ingredients": ["spaghetti", "bacon", "eggs", "parmesan", "black pepper", "garlic", "salt"],
+    "cooking_time_minutes": 20,
+    "instructions": "Cook pasta. Fry bacon with garlic. Mix eggs and parmesan. Combine hot pasta with bacon, remove from heat, add egg mixture. Toss quickly."
+  },
+  {
+    "id": "r006",
+    "name": "Margherita Pizza",
+    "cuisine": "Italian",
+    "dietary": "Vegetarian",
+    "ingredients": ["pizza dough", "tomato sauce", "mozzarella", "basil", "olive oil", "salt"],
+    "cooking_time_minutes": 25,
+    "instructions": "Roll out dough. Spread tomato sauce. Add mozzarella slices. Bake at 230°C for 12 minutes. Top with fresh basil and olive oil."
+  },
+  {
+    "id": "r007",
+    "name": "Mushroom Risotto",
+    "cuisine": "Italian",
+    "dietary": "Vegetarian",
+    "ingredients": ["arborio rice", "mushrooms", "onion", "garlic", "white wine", "vegetable broth", "parmesan", "butter", "olive oil"],
+    "cooking_time_minutes": 35,
+    "instructions": "Sauté mushrooms. Toast rice with onion. Add wine, then broth ladle by ladle, stirring constantly. Finish with butter and parmesan."
+  },
+  {
+    "id": "r008",
+    "name": "Lasagna",
+    "cuisine": "Italian",
+    "dietary": "Any",
+    "ingredients": ["lasagna sheets", "ground beef", "tomatoes", "onion", "garlic", "mozzarella", "parmesan", "milk", "butter", "flour"],
+    "cooking_time_minutes": 75,
+    "instructions": "Make meat sauce with beef, tomatoes, and aromatics. Make béchamel with butter, flour, and milk. Layer sheets, meat sauce, and béchamel. Bake for 40 minutes."
+  },
+  {
+    "id": "r009",
+    "name": "Bibimbap",
+    "cuisine": "Korean",
+    "dietary": "Vegetarian",
+    "ingredients": ["rice", "carrots", "spinach", "mushrooms", "zucchini", "eggs", "gochujang", "sesame oil", "soy sauce", "garlic"],
+    "cooking_time_minutes": 40,
+    "instructions": "Cook rice. Sauté each vegetable separately with garlic and sesame oil. Fry eggs sunny-side up. Arrange vegetables over rice, top with egg and gochujang."
+  },
+  {
+    "id": "r010",
+    "name": "Bulgogi",
+    "cuisine": "Korean",
+    "dietary": "Any",
+    "ingredients": ["beef sirloin", "soy sauce", "sugar", "sesame oil", "garlic", "ginger", "pear", "onion", "green onion", "sesame seeds"],
+    "cooking_time_minutes": 25,
+    "instructions": "Thinly slice beef. Marinate in soy sauce, sugar, sesame oil, pear, garlic, and ginger for 1 hour. Stir-fry or grill until caramelized."
+  },
+  {
+    "id": "r011",
+    "name": "Kimchi Fried Rice",
+    "cuisine": "Korean",
+    "dietary": "Any",
+    "ingredients": ["cooked rice", "kimchi", "bacon", "eggs", "soy sauce", "sesame oil", "onion", "green onion", "butter"],
+    "cooking_time_minutes": 15,
+    "instructions": "Fry bacon until crispy. Add kimchi and onion. Add rice and soy sauce, stir-fry. Push aside and scramble eggs. Mix together. Drizzle sesame oil."
+  },
+  {
+    "id": "r012",
+    "name": "Japchae",
+    "cuisine": "Korean",
+    "dietary": "Vegan",
+    "ingredients": ["glass noodles", "spinach", "carrots", "mushrooms", "onion", "garlic", "soy sauce", "sesame oil", "sugar", "sesame seeds"],
+    "cooking_time_minutes": 30,
+    "instructions": "Boil noodles. Sauté vegetables separately. Season noodles with soy sauce, sesame oil, and sugar. Combine noodles and vegetables. Top with sesame seeds."
+  },
+  {
+    "id": "r013",
+    "name": "Egg Fried Rice",
+    "cuisine": "Chinese",
+    "dietary": "Vegetarian",
+    "ingredients": ["cooked rice", "eggs", "peas", "carrots", "onion", "soy sauce", "sesame oil", "garlic", "ginger", "oil"],
+    "cooking_time_minutes": 15,
+    "instructions": "Heat wok with oil. Scramble eggs and set aside. Stir-fry vegetables with garlic and ginger. Add rice and soy sauce. Add eggs back. Drizzle sesame oil."
+  },
+  {
+    "id": "r014",
+    "name": "Kung Pao Chicken",
+    "cuisine": "Chinese",
+    "dietary": "Any",
+    "ingredients": ["chicken breast", "peanuts", "dried chilies", "garlic", "ginger", "soy sauce", "rice vinegar", "sugar", "sesame oil", "cornstarch", "scallions"],
+    "cooking_time_minutes": 25,
+    "instructions": "Marinate chicken in soy sauce and cornstarch. Stir-fry dried chilies in oil. Add chicken and cook through. Add peanuts, garlic, ginger. Sauce with soy sauce, vinegar, and sugar."
+  },
+  {
+    "id": "r015",
+    "name": "Mapo Tofu",
+    "cuisine": "Chinese",
+    "dietary": "Vegan",
+    "ingredients": ["silken tofu", "doubanjiang", "garlic", "ginger", "soy sauce", "sesame oil", "scallions", "cornstarch", "Sichuan peppercorn", "oil", "vegetable broth"],
+    "cooking_time_minutes": 20,
+    "instructions": "Cube tofu gently. Fry doubanjiang with garlic and ginger. Add broth and tofu. Simmer. Thicken with cornstarch slurry. Garnish with scallions and Sichuan pepper."
+  },
+  {
+    "id": "r016",
+    "name": "Vegetable Spring Rolls",
+    "cuisine": "Chinese",
+    "dietary": "Vegan",
+    "ingredients": ["spring roll wrappers", "cabbage", "carrots", "mushrooms", "glass noodles", "garlic", "ginger", "soy sauce", "sesame oil", "oil"],
+    "cooking_time_minutes": 30,
+    "instructions": "Sauté shredded vegetables and noodles with soy sauce and sesame oil. Cool filling. Wrap in spring roll wrappers. Fry until golden and crispy."
+  },
+  {
+    "id": "r017",
+    "name": "Chicken Tacos",
+    "cuisine": "Mexican",
+    "dietary": "Any",
+    "ingredients": ["tortillas", "chicken breast", "onion", "garlic", "lime", "cilantro", "cumin", "chili powder", "tomatoes", "avocado", "salt"],
+    "cooking_time_minutes": 25,
+    "instructions": "Season chicken with cumin, chili powder, salt. Cook in skillet. Shred chicken. Warm tortillas. Assemble tacos with chicken, diced tomato, avocado, cilantro, and lime."
+  },
+  {
+    "id": "r018",
+    "name": "Guacamole Bowl",
+    "cuisine": "Mexican",
+    "dietary": "Vegan",
+    "ingredients": ["avocado", "lime", "cilantro", "onion", "tomatoes", "jalapeño", "garlic", "salt", "rice", "black beans"],
+    "cooking_time_minutes": 20,
+    "instructions": "Cook rice and black beans. Mash avocados with lime, cilantro, onion, tomato, and jalapeño. Assemble bowls with rice, beans, and guacamole."
+  },
+  {
+    "id": "r019",
+    "name": "Cheese Quesadillas",
+    "cuisine": "Mexican",
+    "dietary": "Vegetarian",
+    "ingredients": ["flour tortillas", "cheddar cheese", "onion", "bell pepper", "garlic", "cumin", "oil", "sour cream", "salsa"],
+    "cooking_time_minutes": 15,
+    "instructions": "Sauté onion and bell pepper. Fill tortilla with cheese and vegetables. Cook on both sides until golden. Serve with sour cream and salsa."
+  },
+  {
+    "id": "r020",
+    "name": "Beef Enchiladas",
+    "cuisine": "Mexican",
+    "dietary": "Any",
+    "ingredients": ["corn tortillas", "ground beef", "onion", "garlic", "enchilada sauce", "cheddar cheese", "cumin", "chili powder", "black beans", "oil"],
+    "cooking_time_minutes": 40,
+    "instructions": "Brown beef with onion, garlic, and spices. Warm tortillas. Fill with beef and beans. Roll and place in baking dish. Top with enchilada sauce and cheese. Bake 20 minutes."
+  },
+  {
+    "id": "r021",
+    "name": "Classic Cheeseburger",
+    "cuisine": "American",
+    "dietary": "Any",
+    "ingredients": ["ground beef", "burger buns", "cheddar cheese", "lettuce", "tomatoes", "onion", "pickles", "ketchup", "mustard", "salt", "pepper"],
+    "cooking_time_minutes": 15,
+    "instructions": "Season beef patties. Grill or pan-fry to desired doneness. Melt cheese on top. Toast buns. Assemble with lettuce, tomato, onion, and condiments."
+  },
+  {
+    "id": "r022",
+    "name": "Mac and Cheese",
+    "cuisine": "American",
+    "dietary": "Vegetarian",
+    "ingredients": ["macaroni", "cheddar cheese", "milk", "butter", "flour", "salt", "pepper", "mustard powder"],
+    "cooking_time_minutes": 25,
+    "instructions": "Cook macaroni. Make roux with butter and flour. Add milk to make béchamel. Melt cheese into sauce. Combine with macaroni. Season with mustard powder, salt, pepper."
+  },
+  {
+    "id": "r023",
+    "name": "BBQ Chicken",
+    "cuisine": "American",
+    "dietary": "Any",
+    "ingredients": ["chicken thighs", "BBQ sauce", "garlic powder", "onion powder", "paprika", "salt", "pepper", "olive oil"],
+    "cooking_time_minutes": 35,
+    "instructions": "Season chicken with dry rub. Grill or bake at 200°C for 25 minutes. Brush with BBQ sauce in last 10 minutes. Serve with extra sauce."
+  },
+  {
+    "id": "r024",
+    "name": "Caesar Salad",
+    "cuisine": "American",
+    "dietary": "Vegetarian",
+    "ingredients": ["romaine lettuce", "parmesan", "croutons", "garlic", "lemon", "olive oil", "dijon mustard", "worcestershire sauce", "eggs", "black pepper"],
+    "cooking_time_minutes": 15,
+    "instructions": "Make dressing with garlic, lemon, egg yolk, mustard, worcestershire, and olive oil. Toss with romaine. Top with parmesan and croutons."
+  }
+]
