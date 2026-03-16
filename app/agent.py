@@ -7,8 +7,9 @@ from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
 from app.tools import TOOLS, TOOL_MAP
+from app import sio as sio_module
 
-llm = ChatAnthropic(model="claude-opus-4-6", max_tokens=4096)
+llm = ChatAnthropic(model="claude-sonnet-4-6", max_tokens=4096)
 model = llm.bind_tools(TOOLS)
 
 SYSTEM_PROMPT = """You are AgentRecipe — a smart, friendly cooking assistant that helps users plan meals based on their fridge inventory.
@@ -98,6 +99,11 @@ def chat(
         # User is answering a HITL checkpoint — inject their answer as ToolMessage
         messages.append(ToolMessage(content=message, tool_call_id=pending_id))
         session["pending_tool_use_id"] = None
+        # emit user reply
+        try:
+            sio_module.emit_chat_message_bg(session_id, "user", message)
+        except Exception:
+            pass
     else:
         # Fresh user message — optionally seed preferences into the message
         content = message
@@ -109,11 +115,22 @@ def chat(
         if extras:
             content = message + "\n\n" + "\n".join(extras)
         messages.append(HumanMessage(content=content))
+        # emit user message
+        try:
+            sio_module.emit_chat_message_bg(session_id, "user", content)
+        except Exception:
+            pass
 
     # Agentic loop
     while True:
         response = model.invoke([SystemMessage(content=SYSTEM_PROMPT)] + messages)
         messages.append(response)
+
+        # emit agent/model response (best-effort)
+        try:
+            sio_module.emit_chat_message_bg(session_id, "agent", _extract_text(response.content))
+        except Exception:
+            pass
 
         if not response.tool_calls:
             # No tools called — final response
@@ -140,11 +157,27 @@ def chat(
 
         if tool_results:
             messages.extend(tool_results)
+            # emit tool results
+            for tm in tool_results:
+                try:
+                    sio_module.emit_chat_message_bg(session_id, "tool", _extract_text(tm.content))
+                except Exception:
+                    pass
 
         if hitl_call:
             # Save pending HITL state and return question to caller
             session["pending_tool_use_id"] = hitl_call["id"]
             session["messages"] = messages
+            # emit the HITL question as agent message with options
+            try:
+                sio_module.emit_chat_message_bg(
+                    session_id,
+                    "agent",
+                    hitl_call["args"].get("question", "What would you like to do?"),
+                    {"options": hitl_call["args"].get("options", [])},
+                )
+            except Exception:
+                pass
             return {
                 "response": hitl_call["args"].get("question", "What would you like to do?"),
                 "awaiting_input": True,

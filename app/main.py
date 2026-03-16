@@ -12,11 +12,15 @@ from app.db import init_db, get_all_orders
 from app.models import ChatRequest, ChatResponse
 from app.tools import get_fridge_ingredients, search_recipes
 from app.agent import chat
+from app.sio import init_sio, set_loop
+import asyncio
+import socketio
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    set_loop(asyncio.get_running_loop())
     yield
 
 
@@ -29,6 +33,11 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 @app.get("/")
 def index():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/dashboard")
+def dashboard():
+    return FileResponse(STATIC_DIR / "dashboard.html")
 
 
 @app.get("/health")
@@ -61,3 +70,26 @@ def chat_endpoint(req: ChatRequest):
         dietary_preference=req.dietary_preference,
     )
     return ChatResponse(**result)
+
+
+# --- Socket.IO setup -------------------------------------------------
+# Create an Async Socket.IO server and mount it together with the FastAPI app.
+sio_server = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins="*")
+init_sio(sio_server)
+
+
+@sio_server.event
+async def connect(sid, environ):
+    print(f"[dashboard] client connected: {sid}")
+
+
+@sio_server.event
+async def disconnect(sid):
+    print(f"[dashboard] client disconnected: {sid}")
+
+
+# Wrap the FastAPI app so the socket.io server handles its websocket/socket.io route
+asgi_app = socketio.ASGIApp(sio_server, other_asgi_app=app)
+
+# Export the ASGI app as the top-level `app` for Uvicorn/ASGI
+app = asgi_app
