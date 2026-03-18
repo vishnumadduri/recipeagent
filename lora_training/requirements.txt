@@ -1,0 +1,25 @@
+# AgentRecipe LoRA Training Dependencies
+# Install with: pip install -r lora_training/requirements.txt
+#
+# NOTE: unsloth installation varies by GPU. See https://github.com/unslothai/unsloth
+# For CUDA 12.x:
+#   pip install "unsloth[colab-new] @ git+https://github.com/unslothai/unsloth.git"
+# For older CUDA or CPU:
+#   pip install unsloth
+
+# Core training stack
+unsloth
+trl>=0.15.0   # 0.15+ required for DPOTrainer with implicit reference model
+transformers>=4.46.0
+datasets>=3.0.0
+peft>=0.13.0
+accelerate>=1.0.0
+bitsandbytes>=0.44.0
+
+# Required by unsloth
+xformers; sys_platform == "linux"
+triton; sys_platform == "linux"
+
+# Evaluation
+evaluate
+numpy<2.0
